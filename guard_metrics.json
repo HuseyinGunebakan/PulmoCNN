@@ -1,0 +1,47 @@
+{
+  "threshold": 0.99,
+  "validation": {
+    "TN": 104,
+    "FP": 0,
+    "FN": 0,
+    "TP": 60,
+    "chest_acceptance": 1.0,
+    "other_rejection": 1.0,
+    "accuracy": 1.0
+  },
+  "test": {
+    "TN": 104,
+    "FP": 0,
+    "FN": 0,
+    "TP": 60,
+    "chest_acceptance": 1.0,
+    "other_rejection": 1.0,
+    "accuracy": 1.0
+  },
+  "negative_sources": [
+    "Bundled scikit-image sample photographs and non-chest images; disjoint original files across splits; training crops only",
+    "scikit-learn bundled handwritten digits, disjoint sample indices",
+    "Synthetic blank/noise/gradient/shapes"
+  ],
+  "training_seconds": 25.226688792000004,
+  "epochs": 10,
+  "notes": "Threshold selected using validation only. Test rates refer to grayscale CNN guard alone, not clinical or universal OOD detection. Basic RGB chroma and contrast checks also run in the interfaces. Other medical images may pass.",
+  "held_out_photo_results": {
+    "rocket.jpg": {
+      "chest_score": 0.00029477805946953595,
+      "rejected": true
+    },
+    "retina.jpg": {
+      "chest_score": 0.9650459885597229,
+      "rejected": true
+    },
+    "phantom.png": {
+      "chest_score": 2.68477046150295e-10,
+      "rejected": true
+    },
+    "ihc.png": {
+      "chest_score": 5.027837346460728e-07,
+      "rejected": true
+    }
+  }
+}

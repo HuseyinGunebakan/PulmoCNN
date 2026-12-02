@@ -6,12 +6,23 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 model = tf.keras.models.load_model(ROOT / 'pneumonia_cnn.keras', compile=False)
+import json
+guard_model = tf.keras.models.load_model(ROOT / 'input_guard.keras', compile=False)
+guard_threshold = json.loads((ROOT / 'guard_metrics.json').read_text())['threshold']
 
 def classify(image):
     if image is None:
         raise gr.Error('Please upload a JPG, JPEG or PNG image.')
+    original = image
     image = image.convert('L').resize((128,128), Image.Resampling.BILINEAR)
     x = np.asarray(image, dtype=np.float32)[None,...,None] / 255.0
+    rgb = np.asarray(original.convert('RGB').resize((128,128), Image.Resampling.BILINEAR), dtype=np.float32)/255.
+    if np.mean(rgb.max(axis=-1)-rgb.min(axis=-1)) > .06 or np.std(x) < .025:
+        return 'Unsupported image — please upload a grayscale chest X-ray', None
+    pooled = x.reshape(1,64,2,64,2,1).mean(axis=(2,4))
+    score = float(guard_model(pooled, training=False).numpy()[0,0])
+    if not np.isfinite(score) or score < guard_threshold:
+        return 'Unsupported image — chest X-ray validation failed', None
     p = float(model(x, training=False).numpy()[0,0])
     return ('Pneumonia' if p >= .5 else 'Normal'), {'Normal': 1-p, 'Pneumonia': p}
 
@@ -31,7 +42,7 @@ CSS = """
 THEME = gr.themes.Base(primary_hue="teal", secondary_hue="slate", neutral_hue="slate")
 LAUNCH_STYLE = 'css' in inspect.signature(gr.Blocks.launch).parameters
 with gr.Blocks(title='PulmoCNN | X-ray Research Lab', **({} if LAUNCH_STYLE else {'css':CSS,'theme':THEME})) as demo:
-    gr.Markdown('**PULMOCNN · DEEP LEARNING · DL3**\n# Chest X-ray classification\nCustom CNN trained from scratch · 128 × 128 grayscale · Binary image classification', elem_id='pulmo-header')
+    gr.Markdown('**PULMOCNN · DEEP LEARNING · DL3**\n# Chest X-ray classification\nCustom CNN trained from scratch · 128 × 128 grayscale · Binary image classification · Input validation enabled', elem_id='pulmo-header')
     with gr.Row():
         with gr.Column(elem_classes=['pulmo-panel']):
             gr.Markdown('### 01 / Image workspace')
