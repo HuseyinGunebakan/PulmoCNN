@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.8,
+  "precision": 0.8,
+  "recall": 0.8,
+  "specificity": 0.8,
+  "f1": 0.8,
+  "test_loss": 0.4682667553424835,
+  "training_loss_last_epoch": 0.34428831934928894,
+  "validation_loss_last_epoch": 0.16436868906021118,
+  "training_seconds": 29.626057711999977,
+  "model_size_mb": 39.697877,
+  "inference_median_ms": 13.300731000015276,
+  "hardware": "Tesla T4",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "tensorflow_version": "2.21.0",
+  "inference_method": "Median of 20 warmed-up single-image forward passes, synchronous NumPy conversion, excludes preprocessing",
+  "positive_class": "Pneumonia",
+  "threshold": 0.5,
+  "zero_division": 0,
+  "train_count": 280,
+  "validation_count": 60,
+  "test_count": 60,
+  "epochs_completed": 8,
+  "confusion_matrix": {
+    "TN": 24,
+    "FP": 6,
+    "FN": 6,
+    "TP": 24
+  }
+}
